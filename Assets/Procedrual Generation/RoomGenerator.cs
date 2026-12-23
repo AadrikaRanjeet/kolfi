@@ -1,12 +1,11 @@
-
 using System.Collections.Generic;
 using UnityEngine;
 
 public class RoomGenerator : MonoBehaviour
 {
     [Header("Room Settings")]
-    [SerializeField] private int roomWidth = 6;
-    [SerializeField] private int roomHeight = 9;
+    [SerializeField] private int roomWidth = 26;
+    [SerializeField] private int roomHeight = 14;
     [SerializeField] private float cellSize = 1f;
 
     [Header("Platform Settings")]
@@ -50,12 +49,11 @@ public class RoomGenerator : MonoBehaviour
 
         // Generate ground platform.
         var ground = layoutGenerator.GenerateGroundPlatform();
-
         PlacePlatform(ground.x, ground.y, ground.width);
 
-        // Generate floating platforms.
+        // Generate floating platforms using the selected combat layout style.
         List<RoomLayoutGenerator.PlatformData> platforms =
-            layoutGenerator.GenerateVerticalClimb();
+            layoutGenerator.GenerateFloatingPlatforms(ground);
 
         foreach (var platformData in platforms)
         {
@@ -68,6 +66,7 @@ public class RoomGenerator : MonoBehaviour
 
         Debug.Log(
             $"Room generated! Seed: {currentSeed}, " +
+            $"Style: {layoutGenerator.GetLayoutStyleName()}, " +
             $"Floating Platforms: {platforms.Count}"
         );
     }
@@ -84,6 +83,9 @@ public class RoomGenerator : MonoBehaviour
             return;
         }
 
+        // Center the platform on its tile span. With cellSize = 1 this matches
+        // Tilemap cell coordinates exactly: a platform covering tiles
+        // [x, x + width) has world centre (x + width / 2, y).
         Vector3 position = transform.position +
             new Vector3(
                 (x + width / 2f) * cellSize,
