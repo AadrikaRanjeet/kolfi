@@ -9,31 +9,46 @@ public class RoomLayoutGenerator : MonoBehaviour
     [SerializeField] private int roomHeight = 14;
 
     [Header("Player Jump Config (for reachability)")]
-    [Tooltip("Maximum vertical tiles the player can jump up from a standing platform.")]
+    [Tooltip("Maximum vertical tiles the player can jump up from a standing platform. " +
+             "Archer.cs applies an upward impulse, so tune this to match that jump's real height.")]
     [SerializeField] private float maxJumpHeightTiles = 3.5f;
-    [Tooltip("Maximum horizontal tiles the player can cover while airborne during a jump.")]
+    [Tooltip("Maximum horizontal tiles the player can cover while airborne during a jump " +
+             "(walkSpeed * time in the air).")]
     [SerializeField] private float maxJumpHorizontalTiles = 3f;
-    [Tooltip("Maximum safe fall distance in tiles before the player needs a platform below.")]
-    [SerializeField] private float maxSafeFallTiles = 5f;
 
     [Header("Platform Size")]
     [SerializeField] private int minPlatformWidth = 2;
     [SerializeField] private int maxPlatformWidth = 5;
 
-    [Header("Layout Selection (for individual testing)")]
-    [Tooltip("When enabled, forces a single layout style for testing instead of random selection.")]
+    [Header("Placement Constraints")]
+    [Tooltip("Empty rows kept above the floor for player movement.")]
+    [SerializeField] private int bottomMargin = 2;
+    [Tooltip("Empty rows kept below the ceiling for player headroom.")]
+    [SerializeField] private int topMargin = 2;
+    [Tooltip("Minimum horizontal gap between platforms on the same row.")]
+    [SerializeField] private int minSameRowGap = 2;
+    [Tooltip("Minimum horizontal gap between platforms within 2 rows of each other. " +
+             "Prevents straight vertical stacking and overlapping platforms.")]
+    [SerializeField] private int minNearRowGap = 1;
+    [SerializeField] private int placementAttempts = 40;
+
+    [Header("Style Selection")]
+    [Tooltip("Force one style for testing. When false, one of the two styles is picked randomly per room.")]
     [SerializeField] private bool forceLayoutStyle = false;
-    [SerializeField] private LayoutStyle testStyle = LayoutStyle.MobileCombatArena;
+    [SerializeField] private LayoutStyle testStyle = LayoutStyle.TacticalMultiLevelArena;
 
     private System.Random random;
+    private LayoutStyle currentStyle;
+    private PlatformData ground;
 
     public enum LayoutStyle
     {
-        MobileCombatArena,
         TacticalMultiLevelArena,
         HybridCombatArena
     }
 
+    // Integer coordinates relative to the room interior:
+    // x in [0, roomWidth - 1], y in [0, roomHeight - 1], width in tiles.
     public struct PlatformData
     {
         public int x;
@@ -61,383 +76,350 @@ public class RoomLayoutGenerator : MonoBehaviour
 
     public string GetLayoutStyleName()
     {
-        return forceLayoutStyle ? testStyle.ToString() : LayoutStyle.MobileCombatArena.ToString();
+        return currentStyle.ToString();
     }
 
-    // Creates the ground platform at y = 0.
-    public PlatformData GenerateGroundPlatform()
-    {
-        int minWidth = Mathf.Clamp(minPlatformWidth, 1, roomWidth);
-        int maxWidth = Mathf.Clamp(maxPlatformWidth, minWidth, roomWidth);
-
-        int width = random.Next(minWidth, maxWidth + 1);
-        int x = (roomWidth - width) / 2;
-
-        return new PlatformData(x, 0, width);
-    }
+    private int MinPlatformY { get { return Mathf.Max(0, bottomMargin); } }
+    private int MaxPlatformY { get { return Mathf.Max(MinPlatformY, roomHeight - 1 - topMargin); } }
 
     //----------------------------------------------------------------------------
-    // Layout entry point – picks the active style.
+    // Entry point: chooses a style and builds a reachable, non-stacked platform set.
+    // 'ground' is the virtual full-width floor at interior y = -1.
     //----------------------------------------------------------------------------
     public List<PlatformData> GenerateFloatingPlatforms(PlatformData ground)
     {
         if (roomWidth <= 0 || roomHeight <= 0 || random == null)
         {
-            Debug.LogError("Room size or random seed is not initialized. Call SetRoomSize and SetSeed first.");
+            Debug.LogError("Room size or seed is not initialized. Call SetRoomSize and SetSeed first.");
             return new List<PlatformData>();
         }
 
-        if (forceLayoutStyle)
-        {
-            return GenerateStyle(ground, testStyle);
-        }
+        // 'ground' is the virtual full-width floor at interior y = -1, passed by RoomGenerator.
+        this.ground = ground.width > 0 ? ground : new PlatformData(0, -1, roomWidth);
+        currentStyle = forceLayoutStyle ? testStyle : (LayoutStyle)random.Next(0, 2);
 
-        // Random style selection will be added after each layout is tested individually.
-        return GenerateStyle(ground, LayoutStyle.MobileCombatArena);
-    }
+        List<PlatformData> platforms = currentStyle == LayoutStyle.TacticalMultiLevelArena
+            ? GenerateTacticalMultiLevelArena()
+            : GenerateHybridCombatArena();
 
-    private List<PlatformData> GenerateStyle(PlatformData ground, LayoutStyle style)
-    {
-        switch (style)
-        {
-            case LayoutStyle.MobileCombatArena:
-                return GenerateMobileCombatArena(ground);
-            case LayoutStyle.TacticalMultiLevelArena:
-                return GenerateTacticalMultiLevelArena(ground);
-            case LayoutStyle.HybridCombatArena:
-                return GenerateHybridCombatArena(ground);
-            default:
-                return GenerateMobileCombatArena(ground);
-        }
-    }
-
-    //----------------------------------------------------------------------------
-    // Layout A – Mobile Combat Arena
-    // Wide open ground, platforms only near left/right sides at low height.
-    // Center remains completely open for dodging and ranged combat.
-    //----------------------------------------------------------------------------
-    private List<PlatformData> GenerateMobileCombatArena(PlatformData ground)
-    {
-        List<PlatformData> platforms = new List<PlatformData>();
-
-        int platformCount = random.Next(2, 5); // 2–4 floating platforms
-
-        // Define side zones (kept narrow so the center stays open).
-        int leftZoneMaxX = roomWidth / 4;           // left quarter
-        int rightZoneMinX = roomWidth - roomWidth / 4; // right quarter
-
-        int platformWidth;
-        int x;
-        int y;
-
-        for (int i = 0; i < platformCount; i++)
-        {
-            platformWidth = random.Next(
-                Mathf.Clamp(minPlatformWidth, 1, roomWidth),
-                Mathf.Clamp(maxPlatformWidth, Mathf.Clamp(minPlatformWidth, 1, roomWidth), roomWidth) + 1
-            );
-
-            // Alternate between left and right zones to avoid repetition.
-            bool leftSide = (i % 2 == 0);
-
-            int zoneMinX = leftSide ? 0 : rightZoneMinX;
-            int zoneMaxX = leftSide ? leftZoneMaxX : roomWidth - platformWidth;
-
-            // Clamp zone to valid placement range.
-            zoneMinX = Mathf.Max(0, zoneMinX);
-            zoneMaxX = Mathf.Min(zoneMaxX, roomWidth - platformWidth);
-
-            if (zoneMaxX < zoneMinX)
-            {
-                // Zone too narrow for this width; place anywhere valid on that side.
-                x = leftSide ? 0 : Mathf.Max(rightZoneMinX, roomWidth - platformWidth);
-                x = Mathf.Clamp(x, 0, roomWidth - platformWidth);
-            }
-            else
-            {
-                x = random.Next(zoneMinX, zoneMaxX + 1);
-            }
-
-            // Low height: first platform reachable from ground, subsequent ones nearby.
-            y = (i == 0) ? 2 : random.Next(2, 4);
-
-            // Strict bounds check.
-            if (x < 0 || x + platformWidth > roomWidth || y < 0 || y >= roomHeight)
-            {
-                Debug.LogWarning($"[MobileCombatArena] Skipping out-of-bounds platform x={x}, y={y}, w={platformWidth}");
-                continue;
-            }
-
-            platforms.Add(new PlatformData(x, y, platformWidth));
-        }
-
-        ValidateReachability(ground, platforms);
+        ValidateReachability(platforms);
         return platforms;
     }
 
     //----------------------------------------------------------------------------
     // Layout B – Tactical Multi-Level Arena
-    // Platforms distributed across 3–5 heights using left/center/right lanes.
-    // Lanes alternate between consecutive heights to avoid straight staircases.
+    // Platforms at varied heights and horizontal positions across left/center/right
+    // lanes. Lanes alternate between tiers and every platform is placed relative to
+    // an already-reachable lower platform, avoiding staircases and dead ends.
     //----------------------------------------------------------------------------
-    private List<PlatformData> GenerateTacticalMultiLevelArena(PlatformData ground)
+    private List<PlatformData> GenerateTacticalMultiLevelArena()
     {
         List<PlatformData> platforms = new List<PlatformData>();
 
-        int platformCount = random.Next(5, 9); // 5–8 floating platforms
-        int heightCount = random.Next(3, 5);   // 3–5 distinct vertical levels
+        int targetCount = random.Next(5, 9); // 5–8 platforms
+        int maxVerticalStep = Mathf.Max(1, Mathf.FloorToInt(maxJumpHeightTiles));
 
-        // Lane divisions.
-        int laneWidth = roomWidth / 3;
+        // Build distinct tiers spaced within jump height of the one below.
+        List<int> tiers = new List<int>();
+        int y = MinPlatformY;
+        while (y <= MaxPlatformY && tiers.Count < 5)
+        {
+            tiers.Add(y);
+            y += random.Next(2, maxVerticalStep + 1);
+        }
+
+        int laneWidth = Mathf.Max(1, roomWidth / 3);
         int[] laneStarts = { 0, laneWidth, laneWidth * 2 };
-
-        // Choose distinct heights sorted ascending.
-        List<int> heights = new List<int>();
-        int availableHeightStart = 3;
-        int availableHeightEnd = roomHeight - 2; // leave top margin
-
-        if (availableHeightEnd > availableHeightStart)
-        {
-            HashSet<int> pickedHeights = new HashSet<int>();
-            while (pickedHeights.Count < heightCount && pickedHeights.Count < (availableHeightEnd - availableHeightStart + 1))
-            {
-                int h = random.Next(availableHeightStart, availableHeightEnd + 1);
-                pickedHeights.Add(h);
-            }
-            heights.AddRange(pickedHeights);
-            heights.Sort();
-        }
-
-        if (heights.Count == 0)
-        {
-            ValidateReachability(ground, platforms);
-            return platforms;
-        }
-
         int prevLane = -1;
-        int platformIndex = 0;
 
-        foreach (int y in heights)
+        foreach (int tierY in tiers)
         {
-            if (platformIndex >= platformCount) break;
+            if (platforms.Count >= targetCount) break;
 
-            // Pick a lane different from the previous one to break staircase patterns.
+            // Pick a lane different from the previous tier to break straight stacks.
             int lane;
+            int attempts = 0;
             do
             {
                 lane = random.Next(0, 3);
-            } while (lane == prevLane && random.Next(0, 2) == 0); // 50% chance to force lane change
+                attempts++;
+            } while (lane == prevLane && attempts < 4);
 
-            int laneMinX = laneStarts[lane];
-            int laneMaxX = (lane == 2) ? roomWidth : laneStarts[lane] + laneWidth;
+            int laneMin = laneStarts[lane];
+            int laneMax = (lane == 2) ? roomWidth : laneStarts[lane] + laneWidth;
 
-            int safeMinWidth = Mathf.Clamp(minPlatformWidth, 1, roomWidth);
-            int safeMaxWidth = Mathf.Clamp(maxPlatformWidth, safeMinWidth, roomWidth);
-            int platformWidth = random.Next(safeMinWidth, safeMaxWidth + 1);
-
-            // Find an x within the lane that fits the width and stays in bounds.
-            int placeMinX = Mathf.Max(laneMinX, 0);
-            int placeMaxX = Mathf.Min(laneMaxX - platformWidth, roomWidth - platformWidth);
-            int x;
-
-            if (placeMaxX < placeMinX)
+            PlatformData placed;
+            if (TryPlacePlatform(tierY, laneMin, laneMax, platforms, out placed))
             {
-                // Lane too narrow; clamp to nearest valid spot.
-                x = Mathf.Clamp(laneMinX, 0, roomWidth - platformWidth);
-            }
-            else
-            {
-                x = random.Next(placeMinX, placeMaxX + 1);
+                platforms.Add(placed);
+                prevLane = lane;
             }
 
-            // Bounds check.
-            if (x < 0 || x + platformWidth > roomWidth || y < 0 || y >= roomHeight)
+            // Occasionally add a second platform on the same tier in a different lane
+            // for extra shooting angles, keeping the center reasonably open.
+            if (platforms.Count < targetCount && random.NextDouble() < 0.45)
             {
-                Debug.LogWarning($"[TacticalMultiLevelArena] Skipping out-of-bounds platform x={x}, y={y}, w={platformWidth}");
-                continue;
+                int secondLane = (lane + random.Next(1, 3)) % 3;
+                int secondMin = laneStarts[secondLane];
+                int secondMax = (secondLane == 2) ? roomWidth : laneStarts[secondLane] + laneWidth;
+
+                if (TryPlacePlatform(tierY, secondMin, secondMax, platforms, out placed))
+                {
+                    platforms.Add(placed);
+                }
             }
-
-            platforms.Add(new PlatformData(x, y, platformWidth));
-
-            prevLane = lane;
-            platformIndex++;
         }
 
-        ValidateReachability(ground, platforms);
         return platforms;
     }
 
     //----------------------------------------------------------------------------
     // Layout C – Hybrid Combat Arena
-    // Wide open ground center.
-    // Low side platforms near edges (y=2–4).
-    // Elevated side platforms (y=6–9) connected to lower side platforms.
-    // Center remains open horizontally and vertically.
+    // Open central combat lane; platforms only on the left and right flanks at
+    // varied heights. Each side forms a reachable, staggered chain so elevated
+    // perches are usable without turning the room into a staircase.
     //----------------------------------------------------------------------------
-    private List<PlatformData> GenerateHybridCombatArena(PlatformData ground)
+    private List<PlatformData> GenerateHybridCombatArena()
     {
         List<PlatformData> platforms = new List<PlatformData>();
 
-        int lowPlatformCount = random.Next(2, 4);    // 2–3 low side platforms
-        int highPlatformCount = random.Next(2, 4);   // 2–3 elevated side platforms
+        int targetCount = random.Next(4, 8); // 4–7 platforms
+        int maxVerticalStep = Mathf.Max(1, Mathf.FloorToInt(maxJumpHeightTiles));
 
-        int centerMinX = roomWidth / 4;
-        int centerMaxX = roomWidth - roomWidth / 4;
+        // Central 36% of the room stays completely free of floating platforms.
+        int leftZoneMax = Mathf.FloorToInt(roomWidth * 0.32f);
+        int rightZoneMin = Mathf.CeilToInt(roomWidth * 0.68f);
 
-        int lowYMin = 2;
-        int lowYMax = 4;
-        int highYMin = 6;
-        int highYMax = Mathf.Max(highYMin, Mathf.Min(9, roomHeight - 2));
-
-        // ---- Low side platforms ----
-        for (int i = 0; i < lowPlatformCount; i++)
+        // Start one low platform on each side (both reachable from the floor).
+        int firstSide = random.Next(0, 2);
+        for (int i = 0; i < 2 && platforms.Count < targetCount; i++)
         {
-            int safeMinWidth = Mathf.Clamp(minPlatformWidth, 1, roomWidth);
-            int safeMaxWidth = Mathf.Clamp(maxPlatformWidth, safeMinWidth, roomWidth);
-            int platformWidth = random.Next(safeMinWidth, safeMaxWidth + 1);
+            bool leftSide = ((firstSide + i) % 2 == 0);
+            int zoneMin = leftSide ? 0 : rightZoneMin;
+            int zoneMax = leftSide ? leftZoneMax : roomWidth;
 
-            bool leftSide = (i % 2 == 0);
-            int zoneMinX = leftSide ? 0 : centerMaxX;
-            int zoneMaxX = leftSide ? centerMinX : roomWidth - platformWidth;
-
-            zoneMinX = Mathf.Max(0, zoneMinX);
-            zoneMaxX = Mathf.Min(zoneMaxX, roomWidth - platformWidth);
-
-            int x;
-            if (zoneMaxX < zoneMinX)
+            PlatformData placed;
+            if (TryPlacePlatform(MinPlatformY, zoneMin, zoneMax, platforms, out placed))
             {
-                x = Mathf.Clamp(zoneMinX, 0, roomWidth - platformWidth);
+                platforms.Add(placed);
             }
-            else
-            {
-                x = random.Next(zoneMinX, zoneMaxX + 1);
-            }
-
-            int y = random.Next(lowYMin, lowYMax + 1);
-
-            if (x < 0 || x + platformWidth > roomWidth || y < 0 || y >= roomHeight)
-            {
-                Debug.LogWarning($"[HybridCombatArena] Skipping out-of-bounds low platform x={x}, y={y}, w={platformWidth}");
-                continue;
-            }
-
-            platforms.Add(new PlatformData(x, y, platformWidth));
         }
 
-        // ---- Elevated side platforms ----
-        // Each elevated platform is placed near a lower side platform so it is reachable.
-        for (int i = 0; i < highPlatformCount; i++)
+        // Add staggered elevated platforms, alternating sides.
+        int side = 1 - firstSide;
+        int consecutiveFailures = 0;
+        while (platforms.Count < targetCount && consecutiveFailures < 2)
         {
-            int safeMinWidth = Mathf.Clamp(minPlatformWidth, 1, roomWidth);
-            int safeMaxWidth = Mathf.Clamp(maxPlatformWidth, safeMinWidth, roomWidth);
-            int platformWidth = random.Next(safeMinWidth, safeMaxWidth + 1);
+            bool leftSide = (side == 0);
+            int zoneMin = leftSide ? 0 : rightZoneMin;
+            int zoneMax = leftSide ? leftZoneMax : roomWidth;
 
-            // Pick a random lower platform on a side to anchor reachability.
-            PlatformData anchor = default;
-            bool hasAnchor = false;
-            for (int j = platforms.Count - 1; j >= 0; j--)
+            // Find the highest platform on this side to climb from.
+            int anchorY = MinPlatformY;
+            for (int i = 0; i < platforms.Count; i++)
             {
-                if (platforms[j].y < highYMin && (platforms[j].x < centerMinX || platforms[j].x + platforms[j].width > centerMaxX))
+                if (IsInSideZone(platforms[i], zoneMin, zoneMax) && platforms[i].y > anchorY)
                 {
-                    anchor = platforms[j];
-                    hasAnchor = true;
-                    break;
+                    anchorY = platforms[i].y;
                 }
             }
 
-            bool leftSide = hasAnchor ? anchor.x < roomWidth / 2 : (i % 2 == 0);
-            int zoneMinX = leftSide ? 0 : centerMaxX;
-            int zoneMaxX = leftSide ? centerMinX : roomWidth - platformWidth;
+            int nextY = anchorY + random.Next(2, maxVerticalStep + 1);
+            PlatformData placed = default;
+            bool success = nextY <= MaxPlatformY &&
+                           TryPlacePlatform(nextY, zoneMin, zoneMax, platforms, out placed);
 
-            zoneMinX = Mathf.Max(0, zoneMinX);
-            zoneMaxX = Mathf.Min(zoneMaxX, roomWidth - platformWidth);
-
-            int x;
-            if (zoneMaxX < zoneMinX)
+            if (!success)
             {
-                x = Mathf.Clamp(zoneMinX, 0, roomWidth - platformWidth);
+                // Side is too high or crowded; try a lower perch in the same zone.
+                int fallbackY = Mathf.Clamp(anchorY - 1, MinPlatformY, MaxPlatformY);
+                success = TryPlacePlatform(fallbackY, zoneMin, zoneMax, platforms, out placed);
+            }
+
+            if (success)
+            {
+                platforms.Add(placed);
+                consecutiveFailures = 0;
             }
             else
             {
-                x = random.Next(zoneMinX, zoneMaxX + 1);
+                consecutiveFailures++;
             }
 
-            int y = random.Next(highYMin, highYMax + 1);
-
-            if (x < 0 || x + platformWidth > roomWidth || y < 0 || y >= roomHeight)
-            {
-                Debug.LogWarning($"[HybridCombatArena] Skipping out-of-bounds high platform x={x}, y={y}, w={platformWidth}");
-                continue;
-            }
-
-            platforms.Add(new PlatformData(x, y, platformWidth));
+            side = 1 - side;
         }
 
-        ValidateReachability(ground, platforms);
         return platforms;
     }
 
-    //----------------------------------------------------------------------------
-    // Reachability validation based on actual player jump mechanics.
-    //----------------------------------------------------------------------------
-    private void ValidateReachability(PlatformData ground, List<PlatformData> platforms)
+    private bool IsInSideZone(PlatformData p, int zoneMin, int zoneMax)
     {
-        if (platforms == null || platforms.Count == 0) return;
+        return p.x >= zoneMin && p.x + p.width <= zoneMax;
+    }
 
-        // Sort by height so we check from bottom to top.
-        var sorted = new List<PlatformData>(platforms);
-        sorted.Sort((a, b) => a.y.CompareTo(b.y));
+    //----------------------------------------------------------------------------
+    // Constructive placement: choose a reachable anchor first, then pick an x
+    // inside that anchor's jump envelope and the desired zone. This guarantees
+    // reachability by construction rather than by post-hoc repair.
+    //----------------------------------------------------------------------------
+    private bool TryPlacePlatform(
+        int y,
+        int zoneMinX,
+        int zoneMaxX,
+        List<PlatformData> placed,
+        out PlatformData result)
+    {
+        result = default;
 
-        // Track the best (highest reachable) platform so far, starting from ground.
-        PlatformData previousReachable = ground;
-
-        foreach (var platform in sorted)
+        if (y < MinPlatformY || y > MaxPlatformY)
         {
-            bool reachable = IsReachableFrom(previousReachable, platform);
-
-            if (!reachable)
-            {
-                Debug.LogWarning(
-                    $"[RoomLayoutGenerator] Potentially unreachable platform at " +
-                    $"x={platform.x}, y={platform.y}, width={platform.width} " +
-                    $"(previous reachable: x={previousReachable.x}, y={previousReachable.y})"
-                );
-            }
-            else
-            {
-                previousReachable = platform;
-            }
+            return false;
         }
+
+        List<PlatformData> anchors = new List<PlatformData>(placed) { ground };
+        int maxHorizontal = Mathf.FloorToInt(maxJumpHorizontalTiles);
+
+        for (int attempt = 0; attempt < placementAttempts; attempt++)
+        {
+            int width = RandomWidth();
+
+            int zoneLow = Mathf.Max(0, zoneMinX);
+            int zoneHigh = Mathf.Min(roomWidth - width, zoneMaxX - width);
+            if (zoneHigh < zoneLow) continue;
+
+            PlatformData anchor = anchors[random.Next(anchors.Count)];
+
+            // Land anywhere from maxHorizontal tiles left to maxHorizontal tiles
+            // right of the anchor's span.
+            int reachLow = anchor.x - width + 1 - maxHorizontal;
+            int reachHigh = anchor.x + anchor.width - 1 + maxHorizontal;
+
+            int low = Mathf.Max(zoneLow, reachLow);
+            int high = Mathf.Min(zoneHigh, reachHigh);
+            if (high < low) continue;
+
+            int x = random.Next(low, high + 1);
+            PlatformData candidate = new PlatformData(x, y, width);
+
+            if (!IsInsideInterior(candidate)) continue;
+            if (!IsReachableFromAny(candidate, anchors)) continue;
+            if (HasUnwantedOverlap(candidate, placed)) continue;
+
+            result = candidate;
+            return true;
+        }
+
+        return false;
+    }
+
+    private int RandomWidth()
+    {
+        int minWidth = Mathf.Clamp(minPlatformWidth, 1, roomWidth);
+        int maxWidth = Mathf.Clamp(maxPlatformWidth, minWidth, roomWidth);
+        return random.Next(minWidth, maxWidth + 1);
+    }
+
+    private bool IsInsideInterior(PlatformData p)
+    {
+        return p.x >= 0 && p.x + p.width <= roomWidth &&
+               p.y >= 0 && p.y < roomHeight;
     }
 
     private bool IsReachableFrom(PlatformData from, PlatformData to)
     {
-        int verticalDelta = to.y - from.y;
-
-        // Must be above the source platform (jumping up).
+        float verticalDelta = to.y - from.y;
         if (verticalDelta <= 0 || verticalDelta > maxJumpHeightTiles)
         {
             return false;
         }
 
-        // Horizontal gap between the closest edges of the two spans.
-        int fromRight = from.x + from.width;
-        int toRight = to.x + to.width;
+        return HorizontalGap(from, to) <= maxJumpHorizontalTiles;
+    }
 
-        int gap;
-        if (to.x >= fromRight)
+    private bool IsReachableFromAny(PlatformData candidate, List<PlatformData> sources)
+    {
+        for (int i = 0; i < sources.Count; i++)
         {
-            gap = to.x - fromRight; // to is to the right of from
+            if (IsReachableFrom(sources[i], candidate))
+            {
+                return true;
+            }
         }
-        else if (from.x >= toRight)
+        return false;
+    }
+
+    private static int HorizontalGap(PlatformData a, PlatformData b)
+    {
+        int aRight = a.x + a.width;
+        int bRight = b.x + b.width;
+
+        if (b.x >= aRight) return b.x - aRight;
+        if (a.x >= bRight) return a.x - bRight;
+        return 0; // overlapping or touching horizontally
+    }
+
+    private bool HasUnwantedOverlap(PlatformData candidate, List<PlatformData> placed)
+    {
+        foreach (var other in placed)
         {
-            gap = from.x - toRight; // from is to the right of to
+            int dy = Mathf.Abs(candidate.y - other.y);
+
+            if (dy == 0)
+            {
+                if (HorizontalGap(candidate, other) < minSameRowGap)
+                {
+                    return true;
+                }
+            }
+            else if (dy <= 2)
+            {
+                // No overlapping/touching spans on nearby rows and no straight
+                // vertical column: the player must shift sideways to climb.
+                if (HorizontalGap(candidate, other) < minNearRowGap)
+                {
+                    return true;
+                }
+
+                float centreA = candidate.x + candidate.width * 0.5f;
+                float centreB = other.x + other.width * 0.5f;
+                if (Mathf.Abs(centreA - centreB) < 1f)
+                {
+                    return true;
+                }
+            }
         }
-        else
+        return false;
+    }
+
+    // Safety net: flood-fill from the floor to confirm every platform is reachable.
+    private void ValidateReachability(List<PlatformData> platforms)
+    {
+        if (platforms == null || platforms.Count == 0) return;
+
+        List<PlatformData> reachable = new List<PlatformData> { ground };
+        List<PlatformData> remaining = new List<PlatformData>(platforms);
+
+        bool progress = true;
+        while (progress && remaining.Count > 0)
         {
-            gap = 0; // horizontal overlap
+            progress = false;
+            for (int i = remaining.Count - 1; i >= 0; i--)
+            {
+                if (IsReachableFromAny(remaining[i], reachable))
+                {
+                    reachable.Add(remaining[i]);
+                    remaining.RemoveAt(i);
+                    progress = true;
+                }
+            }
         }
 
-        return gap <= maxJumpHorizontalTiles;
+        foreach (var p in remaining)
+        {
+            Debug.LogWarning(
+                $"[RoomLayoutGenerator] Unreachable platform at x={p.x}, y={p.y}, width={p.width} " +
+                $"({currentStyle}). Check maxJumpHeightTiles / maxJumpHorizontalTiles."
+            );
+        }
     }
 }

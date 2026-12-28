@@ -23,7 +23,7 @@ public class Archer : MonoBehaviour
         collide=GetComponent<CapsuleCollider2D>();
         anim=GetComponent<Animator>();
         Instance=this;
-        GameObject.Find("2D camera").GetComponent<CinemachineVirtualCamera>().Follow = this.transform;
+     //   GameObject.Find("2D camera").GetComponent<CinemachineVirtualCamera>().Follow = this.transform;
         
 
 
