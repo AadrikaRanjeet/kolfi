@@ -277,12 +277,13 @@ public class RoomAtmosphere : MonoBehaviour
     // Uses the wanted spot, or the nearest one with a clear cell around it.
     private void PlaceTorch(Vector2Int spot, RectInt room, int index)
     {
-        for (int reach = 0; reach <= 3; reach++)
-            for (int dx = -reach; dx <= reach; dx++)
-                for (int dy = -reach; dy <= reach; dy++)
+        // Stay within one cell sideways so torches keep their spacing; search up and down instead.
+        foreach (int dx in new[] { 0, -1, 1 })
+            for (int reach = 0; reach < room.height; reach++)
+                foreach (int dy in new[] { reach, -reach })
                 {
                     int x = room.xMin + spot.x + dx, y = room.yMin + spot.y + dy;
-                    if (!IsFree(x, y, 1, 2, room) || NearPlatform(x, y)) continue;
+                    if (y < room.yMin + 3 || !IsFree(x, y, 1, 2, room) || NearPlatform(x, y)) continue;
                     AddFire(new Vector3Int(x, y, 0), index);
                     return;
                 }

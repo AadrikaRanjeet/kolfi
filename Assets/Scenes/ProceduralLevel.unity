@@ -5518,7 +5518,7 @@ Tilemap:
     second:
       serializedVersion: 2
       m_TileIndex: 0
-      m_TileSpriteIndex: 0
+      m_TileSpriteIndex: 8
       m_TileMatrixIndex: 0
       m_TileColorIndex: 0
       m_TileObjectToInstantiateIndex: 65535
@@ -5829,24 +5829,24 @@ Tilemap:
   - m_RefCount: 1
     m_Data: {fileID: 11400000, guid: 2ccafc363ce13c14dad347236f57a633, type: 2}
   m_TileSpriteArray:
+  - m_RefCount: 0
+    m_Data: {fileID: 0}
+  - m_RefCount: 0
+    m_Data: {fileID: 0}
+  - m_RefCount: 0
+    m_Data: {fileID: 0}
+  - m_RefCount: 0
+    m_Data: {fileID: 0}
+  - m_RefCount: 0
+    m_Data: {fileID: 0}
+  - m_RefCount: 0
+    m_Data: {fileID: 0}
+  - m_RefCount: 0
+    m_Data: {fileID: 0}
+  - m_RefCount: 0
+    m_Data: {fileID: 0}
   - m_RefCount: 1
     m_Data: {fileID: 727454769, guid: 32477131dbd69994eb6c3c94fff3c082, type: 3}
-  - m_RefCount: 0
-    m_Data: {fileID: 0}
-  - m_RefCount: 0
-    m_Data: {fileID: 0}
-  - m_RefCount: 0
-    m_Data: {fileID: 0}
-  - m_RefCount: 0
-    m_Data: {fileID: 0}
-  - m_RefCount: 0
-    m_Data: {fileID: 0}
-  - m_RefCount: 0
-    m_Data: {fileID: 0}
-  - m_RefCount: 0
-    m_Data: {fileID: 0}
-  - m_RefCount: 0
-    m_Data: {fileID: 0}
   - m_RefCount: 1
     m_Data: {fileID: 309887818, guid: 32477131dbd69994eb6c3c94fff3c082, type: 3}
   - m_RefCount: 1
@@ -6090,7 +6090,7 @@ MonoBehaviour:
   platformTile: {fileID: 11400000, guid: 6946db965b0559145a38771a71c556b6, type: 2}
   obstacleTile: {fileID: 11400000, guid: c3772d3ff95e1b34f8e369d130c27a3d, type: 2}
   environment: {fileID: 745250623}
-  seed: 555
+  seed: 1
   useRandomSeed: 1
   generateOnPlay: 1
   maxRise: 2
@@ -6551,7 +6551,7 @@ GameObject:
   - component: {fileID: 1101625342}
   - component: {fileID: 1101625341}
   - component: {fileID: 1101625343}
-  m_Layer: 6
+  m_Layer: 0
   m_Name: room boundary
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -12760,11 +12760,11 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 2061022784, guid: 187c1935f6b5422488be5e7dc30d5d40, type: 3}
       propertyPath: m_AnchorMax.x
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2061022784, guid: 187c1935f6b5422488be5e7dc30d5d40, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1908480329594650831, guid: 187c1935f6b5422488be5e7dc30d5d40, type: 3}
       propertyPath: m_Icon
@@ -12776,7 +12776,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1908480329594650831, guid: 187c1935f6b5422488be5e7dc30d5d40, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 1908480329594650866, guid: 187c1935f6b5422488be5e7dc30d5d40, type: 3}
       propertyPath: m_RootOrder
@@ -12796,11 +12796,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1908480329594650866, guid: 187c1935f6b5422488be5e7dc30d5d40, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0
+      value: 1.67
       objectReference: {fileID: 0}
     - target: {fileID: 1908480329594650866, guid: 187c1935f6b5422488be5e7dc30d5d40, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -3.7
+      value: -0.25
       objectReference: {fileID: 0}
     - target: {fileID: 1908480329594650866, guid: 187c1935f6b5422488be5e7dc30d5d40, type: 3}
       propertyPath: m_LocalPosition.z
