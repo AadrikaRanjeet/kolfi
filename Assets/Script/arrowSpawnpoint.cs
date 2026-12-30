@@ -1,31 +1,42 @@
-using System.Collections;
-using System.Collections.Generic;
-using Unity.VisualScripting;
+
 using UnityEngine;
 
 public class arrowSpawnpoint : MonoBehaviour
 {
     public Transform spawnPoint;
     public GameObject arrow;
-    
-    
-    // Update is called once per frame
+
+    private Camera mainCamera;
+
+    void Start()
+    {
+        mainCamera = Camera.main;
+    }
+
     void Update()
     {
-        if(Input.GetMouseButtonDown(0))
+        if (Input.GetMouseButtonDown(0))
         {
             Shoot();
         }
     }
+
     void Shoot()
     {
-        //shooting logic
-       
-        Instantiate(arrow,transform.position,transform.rotation);
-        Invoke("Die",5f);
-    }
-    void Die()
-    {
-        Destroy(arrow);
+        Vector3 mousePosition =
+            mainCamera.ScreenToWorldPoint(Input.mousePosition);
+
+        mousePosition.z = 0f;
+
+        Vector2 shootDirection =
+            (mousePosition - spawnPoint.position).normalized;
+
+        GameObject projectile = Instantiate(
+            arrow,
+            spawnPoint.position,
+            Quaternion.identity
+        );
+
+        projectile.GetComponent<arrow>().SetDirection(shootDirection);
     }
 }

@@ -10,7 +10,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1296100565}
   - component: {fileID: 1296100566}
-  - component: {fileID: 1296100567}
   m_Layer: 3
   m_Name: attacktrigger
   m_TagString: Untagged
@@ -49,19 +48,6 @@ CircleCollider2D:
   m_Offset: {x: -0.00772302, y: 0.046337202}
   serializedVersion: 2
   m_Radius: 0.5849513
---- !u!114 &1296100567
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1296100564}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 31cdf18e6f4071b4d81c8a301c0bfbf5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  anim: {fileID: 6532972872017493737}
 --- !u!1 &301143551745498757
 GameObject:
   m_ObjectHideFlags: 0
@@ -215,6 +201,7 @@ Transform:
   - {fileID: 1618639579701244909}
   - {fileID: 4972877830808505342}
   - {fileID: 1296100565}
+  - {fileID: 8443066177152653958}
   m_Father: {fileID: 0}
   m_RootOrder: 0
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -349,6 +336,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ce632bcd120a20446aa20a41594617e4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  attackVFX: {fileID: 2561804165437166473, guid: bd832adff9d9e6844909161cb264937f, type: 3}
+  attackVFXPoint: {fileID: 8443066177152653958}
+  attackCooldown: 1.5
   anim: {fileID: 6532972872017493737}
   rb: {fileID: 6532972872017493738}
   sprite: {fileID: 6532972872017493736}
@@ -368,3 +358,34 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   Health: 100
+--- !u!1 &8148498181696513208
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8443066177152653958}
+  m_Layer: 3
+  m_Name: vfx point
+  m_TagString: Untagged
+  m_Icon: {fileID: 7148428337604731935, guid: 0000000000000000d000000000000000, type: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8443066177152653958
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8148498181696513208}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.314, y: 0.297, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6532972872017493743}
+  m_RootOrder: 3
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}

@@ -1,44 +1,37 @@
-using System.Collections;
-using System.Collections.Generic;
-using Unity.VisualScripting;
+
 using UnityEngine;
 
 public class arrow : MonoBehaviour
 {
-    //in this script we will make arrow fly in the direction player is facing 
-    public float speed;
+    public float speed = 10f;
     public Rigidbody2D rb;
     public int damage;
-    void Start()
+
+    void Awake()
     {
-       
-       if(Archer.Instance.direction==1)
-       {
-             rb.velocity=transform.right*speed;
-       }
-       else
-       {
-         rb.velocity=-transform.right*speed;
-         GetComponent<SpriteRenderer>().flipX=true;
-       }
-       
-      
+        rb = GetComponent<Rigidbody2D>();
     }
+
+    public void SetDirection(Vector2 direction)
+    {
+        rb.velocity = direction.normalized * speed;
+
+        // Rotate projectile towards shooting direction
+        float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
+
+        transform.rotation = Quaternion.Euler(0f, 0f, angle);
+    }
+
     void OnTriggerEnter2D(Collider2D other)
     {
-        Debug.Log("hit");
-        if(other.CompareTag("enemy"))
+        if (other.CompareTag("enemy"))
         {
-            //we are  not sure that we always gonna hit the enemy so next 2 lines are for that
-        EnemyHealth health=other.GetComponent<EnemyHealth>();
-        if(health!=null)
-        {
-        health.TakeDamage(damage);
-        }
-        Destroy(gameObject);
-        }
-        
-      }
-    }
-    
+            EnemyHealth health = other.GetComponent<EnemyHealth>();
 
+            if (health != null)
+                health.TakeDamage(damage);
+
+            Destroy(gameObject);
+        }
+    }
+}

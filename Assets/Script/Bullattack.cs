@@ -4,79 +4,143 @@ using UnityEngine;
 
 public class Bullattack : MonoBehaviour
 {
+    [Header("VFX")]
+    [SerializeField] private GameObject attackVFX;
+    [SerializeField] private Transform attackVFXPoint;
+    [SerializeField] private float attackCooldown = 1.5f;
+    [SerializeField] private float attackDelay = 0.3f;
+
+    [Header("Bull")]
     public Animator anim;
     public Rigidbody2D rb;
     public SpriteRenderer sprite;
     public float walkSpeed;
     [SerializeField] private GameObject player;
-  //  [SerializeField] private Transform target;
-    public float minimumDistance; 
-    float count=0;
-    float distance;
-   //[SerializeField] private Transform target;
-   
+    public float minimumDistance;
+
+    private bool playerDetected;
+    private bool isAttacking;
+    private float attackReadyTime;
+    private float distance;
+
     // Start is called before the first frame update
     void Start()
     {
-        rb=GetComponent<Rigidbody2D>();
-        sprite=GetComponent<SpriteRenderer>();
-        anim=GetComponent<Animator>();
-        player=GameObject.FindWithTag("Player");
-       // target=Archer.Instance.PlayerPosition;
-       
+        rb = GetComponent<Rigidbody2D>();
+        sprite = GetComponent<SpriteRenderer>();
+        anim = GetComponent<Animator>();
+        if (player == null)
+        {
+            player = GameObject.FindWithTag("Player");
+        }
     }
-        
+
     void Update()
     {
-      if(count==1)
-      {
-       Invoke("Damage",0.3f);
-      }
-    }
-     void OnTriggerEnter2D(Collider2D other)
-     {
-        if(other.CompareTag("Player"))
+        if (!playerDetected)
+            return;
+
+        if (player == null)
+            player = GameObject.FindWithTag("Player");
+
+        if (player == null)
+            return;
+
+        distance = Vector2.Distance(
+            transform.position,
+            player.transform.position
+        );
+
+        if (distance > minimumDistance)
         {
-           anim.SetTrigger("detect");
-          count=1;
-          
-        }
-        
-     }
-     void OnTriggerExit2D(Collider2D other)
-     {
-      count=0;
-     }
-     
-    void Damage()
-    { 
-      anim.SetTrigger("attack");
-      
-         if(Vector2.Distance(transform.position,player.transform.position)>minimumDistance)
-         {
-              distance=transform.position.x -player.transform.position.x;
-            if(player.transform.position.x<transform.position.x)
+            // Move towards player
+            if (player.transform.position.x < transform.position.x)
             {
-               Debug.Log(player.transform.position.x);
-               sprite.flipX=false;
-              transform.position=Vector2.MoveTowards(transform.position,player.transform.position,walkSpeed*Time.deltaTime);
-              if(distance>1)
-              {
-                  rb.AddForce( transform.position* walkSpeed * Time.deltaTime);
-              }
-               
+                sprite.flipX = false;
             }
             else
             {
-                sprite.flipX=true;
-                transform.position=Vector2.MoveTowards(transform.position,player.transform.position,walkSpeed*Time.deltaTime);
-                 if(distance>1)
-              {
-                  rb.AddForce( transform.position* walkSpeed * Time.deltaTime);
-              }
+                sprite.flipX = true;
             }
-           
-         }
-      }
+
+            transform.position = Vector2.MoveTowards(
+                transform.position,
+                player.transform.position,
+                walkSpeed * Time.deltaTime
+            );
+        }
+
+        if (!isAttacking && Time.time >= attackReadyTime)
+        {
+            StartCoroutine(PerformAttack());
+        }
     }
 
+    void OnTriggerEnter2D(Collider2D other)
+    {
+        if (other.CompareTag("Player"))
+        {
+            NotifyPlayerDetected(other.gameObject);
+        }
+    }
+
+    void OnTriggerExit2D(Collider2D other)
+    {
+        if (other.CompareTag("Player"))
+        {
+            playerDetected = false;
+        }
+    }
+
+    public void NotifyPlayerDetected(GameObject detectedPlayer)
+    {
+        playerDetected = true;
+        if (player == null)
+        {
+            player = detectedPlayer;
+        }
+
+        attackReadyTime = Time.time + attackDelay;
+
+        if (anim != null)
+        {
+            anim.SetTrigger("detect");
+        }
+    }
+
+    IEnumerator PerformAttack()
+    {
+        isAttacking = true;
+
+        // Play attack animation
+        if (anim != null)
+        {
+            anim.SetTrigger("attack");
+        }
+
+        // Spawn attack VFX
+        SpawnAttackVFX();
+
+        yield return new WaitForSeconds(attackCooldown);
+
+        isAttacking = false;
+    }
+
+    void SpawnAttackVFX()
+    {
+        if (attackVFX == null)
+            return;
+
+        Transform vfxPoint = attackVFXPoint != null
+            ? attackVFXPoint
+            : transform;
+
+        GameObject effect = Instantiate(
+            attackVFX,
+            vfxPoint.position,
+            vfxPoint.rotation
+        );
+
+        Destroy(effect, 2f);
+    }
+}
