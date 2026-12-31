@@ -16,12 +16,17 @@ public class PlayerHealth : MonoBehaviour
              Debug.Log("Hurt");
         }
     }
+    public void TakeDamage(int amount)
+    {
+        Damage(amount);
+    }
     void Damage(int damage)
     {
         
+          if(health<=0) return;
           health -=damage;
-          script.SetHealth(health);
-        if(health==0)
+          if(script!=null) script.SetHealth(health);
+        if(health<=0)
         { 
              Destroy(gameObject);
              Debug.Log("Destroyed");

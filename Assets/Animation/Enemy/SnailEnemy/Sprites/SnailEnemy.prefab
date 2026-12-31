@@ -17,7 +17,7 @@ GameObject:
   m_Icon: {fileID: -5938655980376293919, guid: 0000000000000000d000000000000000, type: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1051025392
 Transform:
   m_ObjectHideFlags: 0
@@ -74,6 +74,37 @@ MonoBehaviour:
   anim: {fileID: 4680302036211033996}
   player: {fileID: 0}
   sprite: {fileID: 4680302036211033997}
+--- !u!1 &1394575928
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1394575929}
+  m_Layer: 3
+  m_Name: acid-throw-point
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1394575929
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1394575928}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 4680302036211033998}
+  m_RootOrder: 6
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1794588801
 GameObject:
   m_ObjectHideFlags: 0
@@ -91,7 +122,7 @@ GameObject:
   m_Icon: {fileID: -5938655980376293919, guid: 0000000000000000d000000000000000, type: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1794588802
 Transform:
   m_ObjectHideFlags: 0
@@ -165,7 +196,7 @@ GameObject:
   m_Icon: {fileID: 7866945982896999795, guid: 0000000000000000d000000000000000, type: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1884295872
 Transform:
   m_ObjectHideFlags: 0
@@ -222,6 +253,37 @@ MonoBehaviour:
   anim: {fileID: 4680302036211033996}
   player: {fileID: 0}
   sprite: {fileID: 4680302036211033997}
+--- !u!1 &1422673000095859118
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3474409562657057695}
+  m_Layer: 0
+  m_Name: acid spawn point
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3474409562657057695
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1422673000095859118}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.8, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 4680302036211033998}
+  m_RootOrder: 7
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &4288396753875987289
 GameObject:
   m_ObjectHideFlags: 0
@@ -294,6 +356,8 @@ GameObject:
   - component: {fileID: 4680302036211033987}
   - component: {fileID: 4680302036211033986}
   - component: {fileID: 1445395898}
+  - component: {fileID: 4565651893606019136}
+  - component: {fileID: 147514033055412686}
   m_Layer: 3
   m_Name: SnailEnemy
   m_TagString: enemy
@@ -310,8 +374,8 @@ Transform:
   m_GameObject: {fileID: 4680302036211033985}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 3.6, y: -0.87, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
+  m_LocalScale: {x: 2, y: 2, z: 2}
+  m_ConstrainProportionsScale: 1
   m_Children:
   - {fileID: 8780749903067058020}
   - {fileID: 1051025392}
@@ -319,6 +383,8 @@ Transform:
   - {fileID: 1884295872}
   - {fileID: 1619560041374185665}
   - {fileID: 6649277200450242735}
+  - {fileID: 1394575929}
+  - {fileID: 3474409562657057695}
   m_Father: {fileID: 0}
   m_RootOrder: 0
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -414,7 +480,7 @@ Rigidbody2D:
   m_Interpolate: 0
   m_SleepingMode: 1
   m_CollisionDetection: 0
-  m_Constraints: 4
+  m_Constraints: 5
 --- !u!61 &4680302036211033986
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -454,6 +520,44 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   Health: 100
+--- !u!114 &4565651893606019136
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4680302036211033985}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 77b12e42085f9ed4da3c753d5271301c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  size: {x: 1.2, y: 0.18}
+  gapAboveEnemy: 0.25
+  border: 0.04
+  backColor: {r: 0.08, g: 0.08, b: 0.08, a: 0.9}
+  fillColor: {r: 0.9, g: 0.15, b: 0.15, a: 1}
+  sortingOrder: 100
+--- !u!114 &147514033055412686
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4680302036211033985}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70a12385e3376f24a989a869eabc43f9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  detectionRange: 8
+  loseRange: 9
+  acidPrefab: {fileID: 7663487765056005816, guid: 918fca47ef8829b458a92c21fbc958f9, type: 3}
+  spawnPoint: {fileID: 3474409562657057695}
+  projectileSpeed: 7
+  acidDamage: 10
+  attackCooldown: 2
+  attackDuration: 0.667
 --- !u!1 &6536218017892259224
 GameObject:
   m_ObjectHideFlags: 0
@@ -471,7 +575,7 @@ GameObject:
   m_Icon: {fileID: 7866945982896999795, guid: 0000000000000000d000000000000000, type: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &8780749903067058020
 Transform:
   m_ObjectHideFlags: 0

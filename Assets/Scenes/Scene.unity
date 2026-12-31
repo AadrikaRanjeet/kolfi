@@ -146,6 +146,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Archer (1)
       objectReference: {fileID: 0}
+    - target: {fileID: 1908480329594650831, guid: 187c1935f6b5422488be5e7dc30d5d40, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 1908480329594650866, guid: 187c1935f6b5422488be5e7dc30d5d40, type: 3}
       propertyPath: m_RootOrder
       value: 0
@@ -337,11 +341,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ac0b09e7857660247b1477e93731de29, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
---- !u!4 &831463895 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 1908480329594650866, guid: 187c1935f6b5422488be5e7dc30d5d40, type: 3}
-  m_PrefabInstance: {fileID: 73913736}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1034505681
 GameObject:
   m_ObjectHideFlags: 0
@@ -497,7 +496,7 @@ MonoBehaviour:
   m_Priority: 10
   m_StandbyUpdate: 2
   m_LookAt: {fileID: 0}
-  m_Follow: {fileID: 831463895}
+  m_Follow: {fileID: 0}
   m_Lens:
     FieldOfView: 60
     OrthographicSize: 2.37
@@ -606,6 +605,34 @@ PrefabInstance:
   m_Modification:
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 521598339, guid: eb54b9498f7e1c24a94741e5e31f3d3f, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 11.47
+      objectReference: {fileID: 0}
+    - target: {fileID: 521598339, guid: eb54b9498f7e1c24a94741e5e31f3d3f, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -7.62
+      objectReference: {fileID: 0}
+    - target: {fileID: 521598339, guid: eb54b9498f7e1c24a94741e5e31f3d3f, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0.06942779
+      objectReference: {fileID: 0}
+    - target: {fileID: 521598340, guid: eb54b9498f7e1c24a94741e5e31f3d3f, type: 3}
+      propertyPath: characterPrefabs.Array.size
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 521598340, guid: eb54b9498f7e1c24a94741e5e31f3d3f, type: 3}
+      propertyPath: characterPrefabs.Array.data[0]
+      value: 
+      objectReference: {fileID: 1908480329594650831, guid: 187c1935f6b5422488be5e7dc30d5d40, type: 3}
+    - target: {fileID: 521598340, guid: eb54b9498f7e1c24a94741e5e31f3d3f, type: 3}
+      propertyPath: characterPrefabs.Array.data[1]
+      value: 
+      objectReference: {fileID: 3945373768679134383, guid: 43b706596e4a54e49aea97c49f36a89c, type: 3}
+    - target: {fileID: 521598340, guid: eb54b9498f7e1c24a94741e5e31f3d3f, type: 3}
+      propertyPath: characterPrefabs.Array.data[2]
+      value: 
+      objectReference: {fileID: 893331245965190579, guid: ed756524bfa01a047bc6968d48df4f39, type: 3}
     - target: {fileID: 2801708487830252956, guid: eb54b9498f7e1c24a94741e5e31f3d3f, type: 3}
       propertyPath: m_Name
       value: Room1
@@ -714,6 +741,10 @@ PrefabInstance:
     - target: {fileID: 9098713742827130825, guid: 6e040435f66e39e4f82fee53eb67022a, type: 3}
       propertyPath: m_Name
       value: AllySpawnAfterSelect
+      objectReference: {fileID: 0}
+    - target: {fileID: 9098713742827130825, guid: 6e040435f66e39e4f82fee53eb67022a, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 9098713742827130871, guid: 6e040435f66e39e4f82fee53eb67022a, type: 3}
       propertyPath: m_RootOrder

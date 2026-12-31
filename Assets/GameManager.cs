@@ -22,7 +22,7 @@ public class GameManager : MonoBehaviour
   }
   void Start()
   {
-    if(characters.Length>0 )
+    if(currentCharacter == null && characters != null && characters.Length>0 )
     {
         currentCharacter=characters[0];
     }

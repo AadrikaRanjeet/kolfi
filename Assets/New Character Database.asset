@@ -15,7 +15,10 @@ MonoBehaviour:
   character:
   - characterName: Outrider
     characterSprite: {fileID: 21300000, guid: 9d82d1c783aad25458ccb9c66513137a, type: 3}
+    characterPrefab: {fileID: 1908480329594650831, guid: 187c1935f6b5422488be5e7dc30d5d40, type: 3}
   - characterName: Warrior
     characterSprite: {fileID: 21300000, guid: da29591f0c9dd744c8ce947c14ce87ee, type: 3}
+    characterPrefab: {fileID: 3945373768679134383, guid: 43b706596e4a54e49aea97c49f36a89c, type: 3}
   - characterName: Wizard
     characterSprite: {fileID: 21300000, guid: 10fa8d3679859cf479a9af044fdcc5c2, type: 3}
+    characterPrefab: {fileID: 893331245965190579, guid: ed756524bfa01a047bc6968d48df4f39, type: 3}

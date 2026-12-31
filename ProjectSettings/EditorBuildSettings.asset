@@ -17,4 +17,7 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/AllySelector.unity
     guid: 471ba98ad0de6c44292b63be7a4160fe
+  - enabled: 1
+    path: Assets/Scenes/CharacterSelection.unity
+    guid: e990bcf358839da4da79d3859d0987ce
   m_configObjects: {}

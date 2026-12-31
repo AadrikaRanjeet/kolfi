@@ -14,9 +14,11 @@ GameObject:
   - component: {fileID: 453503845498658254}
   - component: {fileID: 453503845498658253}
   - component: {fileID: 453503845498658252}
-  m_Layer: 0
+  - component: {fileID: 2859997670405713444}
+  - component: {fileID: 6951748760124486278}
+  m_Layer: 3
   m_Name: MainBoss2
-  m_TagString: Untagged
+  m_TagString: enemy
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -176,3 +178,34 @@ MonoBehaviour:
   JumpableGround:
     serializedVersion: 2
     m_Bits: 64
+--- !u!114 &2859997670405713444
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 453503845498658248}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3e3a127a89b929409648c4a309dc1e8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  Health: 100
+--- !u!114 &6951748760124486278
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 453503845498658248}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 77b12e42085f9ed4da3c753d5271301c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  size: {x: 2.4, y: 0.25}
+  gapAboveEnemy: 0.25
+  border: 0.04
+  backColor: {r: 0.08, g: 0.08, b: 0.08, a: 0.9}
+  fillColor: {r: 0.9, g: 0.15, b: 0.15, a: 1}
+  sortingOrder: 100

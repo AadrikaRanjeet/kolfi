@@ -10,13 +10,27 @@ public class AllySpawnAfterSelection : MonoBehaviour
     // Start is called before the first frame update
     void Start()
     {
+        if (player == null)
+            player = GameObject.FindWithTag("Player");
         LoadAlly();
-        player=GameObject.FindWithTag("Player");
     }
     private void LoadAlly()
     {
-        int Allyindex=PlayerPrefs.GetInt("AllyIndex");
-        Instantiate(ally[Allyindex],player.transform.position,Quaternion.identity);
-         Instantiate(waveSpawnerAfterAlly,transform.position,Quaternion.identity);
+        if (player == null)
+        {
+            Debug.LogWarning("AllySpawnAfterSelection: No active Player found; skipping ally/wave spawn.");
+            return;
+        }
+
+        int Allyindex = PlayerPrefs.GetInt("AllyIndex", 0);
+        if (ally != null && ally.Length > 0 && Allyindex >= 0 && Allyindex < ally.Length && ally[Allyindex] != null)
+        {
+            Instantiate(ally[Allyindex], player.transform.position, Quaternion.identity);
+        }
+
+        if (waveSpawnerAfterAlly != null)
+        {
+            Instantiate(waveSpawnerAfterAlly, transform.position, Quaternion.identity);
+        }
     }
 }

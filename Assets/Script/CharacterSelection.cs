@@ -6,4 +6,6 @@ public class CharacterSelection
 {
     public string characterName;
     public Sprite characterSprite;
+    // Gameplay prefab spawned by PalyerSpawner / GameManager for this entry
+    public GameObject characterPrefab;
 }

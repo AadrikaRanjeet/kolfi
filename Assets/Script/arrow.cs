@@ -6,6 +6,7 @@ public class arrow : MonoBehaviour
     public float speed = 10f;
     public Rigidbody2D rb;
     public int damage;
+    private bool hasHit;
 
     void Awake()
     {
@@ -24,13 +25,14 @@ public class arrow : MonoBehaviour
 
     void OnTriggerEnter2D(Collider2D other)
     {
-        if (other.CompareTag("enemy"))
+        if (!hasHit && other.CompareTag("enemy"))
         {
-            EnemyHealth health = other.GetComponent<EnemyHealth>();
+            EnemyHealth health = other.GetComponentInParent<EnemyHealth>();
 
             if (health != null)
                 health.TakeDamage(damage);
 
+            hasHit = true;
             Destroy(gameObject);
         }
     }
